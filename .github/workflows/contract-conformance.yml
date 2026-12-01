@@ -15,7 +15,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: asenawritescode/kora
-          ref: f979cc25b50e74fcfd2a4f26d8f0c786cb23498d
+          ref: 81951cb69a55c99e24020805cd346f6684d875fc
           path: engine
       - run: bun install --frozen-lockfile
       - run: bun run check:contracts
