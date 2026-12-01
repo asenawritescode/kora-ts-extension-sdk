@@ -2,7 +2,7 @@
 // engine-v2.ts. Regenerate it only when the Engine contract artifact changes.
 export const ENGINE_CONTRACT_MANIFEST = {
   schemaVersion: 2,
-  sourceRevision: '81951cb69a55c99e24020805cd346f6684d875fc',
+  sourceRevision: 'daddd25a4803d26ad7c9ba1da8361ffc3efb83fd',
   sourceTree: 'clean',
   artifact: 'contract/generated/engine-v2.ts',
   artifactSHA256: '8dde44dd2fe3e87d533aefa39153c45c02a618cf8acbc1aa2e03b8c40b6dea5e',
