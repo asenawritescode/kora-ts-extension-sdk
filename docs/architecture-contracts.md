@@ -1,6 +1,6 @@
 # SDK contract architecture
 
-Status: generated contracts and scoped transport are pinned to Engine commit `689e757f3e29321cb85ca55edb9d67d63ddfcb82` (TypeScript SHA-256 `28087aa21a4f05abc46b3529aa8248741dcdb1c6f745f6c17d0221f03a7ed1dc`; schema SHA-256 `3a5ebfe44690309b17a0935773def3243dde3f2ae216895d565651dcf45d5249`). CI compares the SDK bytes with that exact Engine revision.
+Status: the generated v2 contract and scoped transport are pinned to Engine source revision `c4c6ad6f4f8aeee1b11681339a8ba569d703d3cf` (TypeScript SHA-256 `f16d9b5dc62afe24ec4ce553a250057b468d966c03e04fa768ca5e1c4ce8c7dd`; schema SHA-256 `9c2ceee786c0b3c4d1c7b484a2ee37878229f6a95d0bac9adbfce97518e4430c`). The source tree was clean when these generated artifacts were produced. CI compares the SDK bytes with that exact Engine revision.
 
 ## Responsibility boundary
 

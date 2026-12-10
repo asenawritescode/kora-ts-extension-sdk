@@ -10,7 +10,7 @@ The SDK:
 
 ## Architecture and contract migration
 
-The [architecture contract notes](docs/architecture-contracts.md) track the Engine-owned wire boundary. Generated Engine v2 wire types and runtime validators are exported from the SDK root with a development-snapshot base revision and artifact digest. Typed request and workflow methods are available; use `getCapabilities()` to check tenant support because older Engines and tenants without assembled services may not support every endpoint. The Engine remains responsible for authorization and domain eligibility.
+The [architecture contract notes](docs/architecture-contracts.md) track the Engine-owned wire boundary. Generated Engine v2 wire types and runtime validators are exported from the SDK root. The checked-in manifest pins Engine source revision `c4c6ad6f4f8aeee1b11681339a8ba569d703d3cf`, the generated TypeScript artifact SHA-256 `f16d9b5dc62afe24ec4ce553a250057b468d966c03e04fa768ca5e1c4ce8c7dd`, and the schema SHA-256 `9c2ceee786c0b3c4d1c7b484a2ee37878229f6a95d0bac9adbfce97518e4430c`. Typed request and workflow methods are available; use `getCapabilities()` to check tenant support because older Engines and tenants without assembled services may not support every endpoint. The Engine remains responsible for authorization and domain eligibility.
 
 ## Installation
 
