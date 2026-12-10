@@ -18,8 +18,8 @@ Do not put an npm write token in repository secrets. If trusted publishing canno
 
 ## Each release
 
-1. Update `version` in `package.json` and record user-facing changes in the release notes.
-2. From a clean checkout, run `bun install --frozen-lockfile`, `npm run prepublishOnly`, `npm run check:contracts`, `npm run check:example`, and `npm pack --dry-run --json`. Confirm that the package includes `dist/index.js`, `dist/index.d.ts`, `README.md`, and `LICENSE`.
+1. Update `version` in `package.json` and add user-facing changes to `CHANGELOG.md`.
+2. From a clean checkout, run `bun install --frozen-lockfile`, `npm run prepublishOnly`, `npm run check:contracts`, `npm run check:example`, and `npm pack --dry-run --json`. Confirm that the package includes `dist/index.js`, `dist/index.d.ts`, `README.md`, `CHANGELOG.md`, and `LICENSE`.
 3. Review the exact package archive and its SHA-256 before creating a `v<version>` tag.
 4. Create the protected version tag. The `Publish npm package` workflow checks that the tag matches `package.json`, verifies the packed files, and waits for approval in the `npm-publish` environment before using npm OIDC.
 5. Verify the published version, package contents, registry integrity, and provenance from npm before announcing the release.
