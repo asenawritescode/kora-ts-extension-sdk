@@ -53,7 +53,7 @@ jobs:
             import fs from "node:fs";
             const pack = JSON.parse(fs.readFileSync("/tmp/npm-pack.json", "utf8"))[0];
             const files = new Set(pack.files.map(file => file.path));
-            for (const file of ["dist/index.js", "dist/index.d.ts", "README.md", "LICENSE"]) {
+            for (const file of ["dist/index.js", "dist/index.d.ts", "README.md", "CHANGELOG.md", "LICENSE"]) {
               if (!files.has(file)) throw new Error(`npm package is missing ${file}`);
             }
             fs.writeFileSync("/tmp/kora-sdk-release/filename", `${pack.filename}\n`);
