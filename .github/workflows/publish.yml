@@ -1,0 +1,103 @@
+name: Publish npm package
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      sha256: ${{ steps.package.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Check release tag matches package version
+        run: |
+          tag_version="${GITHUB_REF_NAME#v}"
+          package_version="$(node -p "require('./package.json').version")"
+          test "$tag_version" = "$package_version"
+
+      - name: Install npm CLI with trusted publishing support
+        run: npm install --global npm@^11.5.1
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Verify source, contracts, and example
+        run: |
+          npm run prepublishOnly
+          npm run check:contracts
+          npm run check:example
+
+      - name: Pack and verify artifact
+        id: package
+        run: |
+          mkdir -p /tmp/kora-sdk-release
+          npm pack --json --pack-destination /tmp/kora-sdk-release > /tmp/npm-pack.json
+          node --input-type=module -e '
+            import fs from "node:fs";
+            const pack = JSON.parse(fs.readFileSync("/tmp/npm-pack.json", "utf8"))[0];
+            const files = new Set(pack.files.map(file => file.path));
+            for (const file of ["dist/index.js", "dist/index.d.ts", "README.md", "LICENSE"]) {
+              if (!files.has(file)) throw new Error(`npm package is missing ${file}`);
+            }
+            fs.writeFileSync("/tmp/kora-sdk-release/filename", `${pack.filename}\n`);
+          '
+          sha256sum "/tmp/kora-sdk-release/$(cat /tmp/kora-sdk-release/filename)" | tee /tmp/kora-sdk-release/sha256
+          cat /tmp/kora-sdk-release/sha256 >> "$GITHUB_STEP_SUMMARY"
+          echo "sha256=$(cut -d' ' -f1 /tmp/kora-sdk-release/sha256)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kora-extension-sdk-package
+          path: /tmp/kora-sdk-release/
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    needs: prepare
+    runs-on: ubuntu-latest
+    environment: npm-publish
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+
+      - name: Install npm CLI with trusted publishing support
+        run: npm install --global npm@^11.5.1
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: kora-extension-sdk-package
+          path: /tmp/kora-sdk-release
+
+      - name: Verify reviewed artifact checksum
+        env:
+          EXPECTED_SHA256: ${{ needs.prepare.outputs.sha256 }}
+        run: |
+          filename="$(cat /tmp/kora-sdk-release/filename)"
+          actual_sha256="$(sha256sum "/tmp/kora-sdk-release/$filename" | cut -d' ' -f1)"
+          test "$actual_sha256" = "$EXPECTED_SHA256"
+
+      - name: Publish with npm trusted publishing and provenance
+        run: npm publish "/tmp/kora-sdk-release/$(cat /tmp/kora-sdk-release/filename)"

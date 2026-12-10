@@ -25,7 +25,8 @@
     "test:extension-conformance": "bun examples/extension-conformance.ts",
     "lint": "neostandard",
     "lint:fix": "neostandard --fix",
-    "prepublishOnly": "npm run build && npm run lint && npm test"
+    "prepack": "npm run build",
+    "prepublishOnly": "npm run lint && npm test"
   },
   "keywords": [
     "kora",
@@ -36,6 +37,10 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/asenawritescode/kora-ts-extension-sdk.git"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
   },
   "license": "MIT",
   "devDependencies": {
