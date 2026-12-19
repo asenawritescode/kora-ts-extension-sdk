@@ -13,9 +13,13 @@ if (digest !== ENGINE_CONTRACT_MANIFEST.artifactSHA256) {
 }
 const engineRoot = process.env.KORA_ENGINE_ROOT
 if (!engineRoot) throw new Error('KORA_ENGINE_ROOT must point to the authoritative Engine checkout')
-const engineRevision = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: engineRoot, encoding: 'utf8' }).trim()
-if (engineRevision !== ENGINE_CONTRACT_MANIFEST.sourceRevision) {
-  throw new Error(`Engine source revision drift: got ${engineRevision}, pinned ${ENGINE_CONTRACT_MANIFEST.sourceRevision}`)
+const engineContractRevision = execFileSync('git', [
+  'log', '-1', '--format=%H', '--',
+  'contract/generated/engine-v2.ts',
+  'contract/schema/engine-v2.json',
+], { cwd: engineRoot, encoding: 'utf8' }).trim()
+if (engineContractRevision !== ENGINE_CONTRACT_MANIFEST.sourceRevision) {
+  throw new Error(`Engine contract source revision drift: got ${engineContractRevision}, pinned ${ENGINE_CONTRACT_MANIFEST.sourceRevision}`)
 }
 const engineArtifact = await readFile(resolve(engineRoot, 'contract/generated/engine-v2.ts'))
 const engineDigest = createHash('sha256').update(engineArtifact).digest('hex')
